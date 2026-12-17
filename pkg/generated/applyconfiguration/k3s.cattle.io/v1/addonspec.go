@@ -21,7 +21,9 @@ package v1
 // AddonSpecApplyConfiguration represents a declarative configuration of the AddonSpec type for use
 // with apply.
 type AddonSpecApplyConfiguration struct {
-	Source   *string `json:"source,omitempty"`
+	// Source is the Path on disk to the manifest file that this Addon tracks.
+	Source *string `json:"source,omitempty"`
+	// Checksum is the SHA256 checksum of the most recently successfully applied manifest file.
 	Checksum *string `json:"checksum,omitempty"`
 }
 

@@ -29,11 +29,15 @@ import (
 
 // ETCDSnapshotFileApplyConfiguration represents a declarative configuration of the ETCDSnapshotFile type for use
 // with apply.
+//
+// ETCDSnapshot tracks a point-in-time snapshot of the etcd datastore.
 type ETCDSnapshotFileApplyConfiguration struct {
-	metav1.TypeMetaApplyConfiguration    `json:",inline"`
+	metav1.TypeMetaApplyConfiguration    `json:""`
 	*metav1.ObjectMetaApplyConfiguration `json:"metadata,omitempty"`
-	Spec                                 *ETCDSnapshotSpecApplyConfiguration   `json:"spec,omitempty"`
-	Status                               *ETCDSnapshotStatusApplyConfiguration `json:"status,omitempty"`
+	// Spec defines properties of an etcd snapshot file
+	Spec *ETCDSnapshotSpecApplyConfiguration `json:"spec,omitempty"`
+	// Status represents current information about a snapshot.
+	Status *ETCDSnapshotStatusApplyConfiguration `json:"status,omitempty"`
 }
 
 // ETCDSnapshotFile constructs a declarative configuration of the ETCDSnapshotFile type for use with
@@ -46,6 +50,26 @@ func ETCDSnapshotFile(name string) *ETCDSnapshotFileApplyConfiguration {
 	return b
 }
 
+// ExtractETCDSnapshotFileFrom extracts the applied configuration owned by fieldManager from
+// eTCDSnapshotFile for the specified subresource. Pass an empty string for subresource to extract
+// the main resource. Common subresources include "status", "scale", etc.
+// eTCDSnapshotFile must be a unmodified ETCDSnapshotFile API object that was retrieved from the Kubernetes API.
+// ExtractETCDSnapshotFileFrom provides a way to perform a extract/modify-in-place/apply workflow.
+// Note that an extracted apply configuration will contain fewer fields than what the fieldManager previously
+// applied if another fieldManager has updated or force applied any of the previously applied fields.
+func ExtractETCDSnapshotFileFrom(eTCDSnapshotFile *k3scattleiov1.ETCDSnapshotFile, fieldManager string, subresource string) (*ETCDSnapshotFileApplyConfiguration, error) {
+	b := &ETCDSnapshotFileApplyConfiguration{}
+	err := managedfields.ExtractInto(eTCDSnapshotFile, internal.Parser().Type("io.cattle.k3s.v1.ETCDSnapshotFile"), fieldManager, b, subresource)
+	if err != nil {
+		return nil, err
+	}
+	b.WithName(eTCDSnapshotFile.Name)
+
+	b.WithKind("ETCDSnapshotFile")
+	b.WithAPIVersion("k3s.cattle.io/v1")
+	return b, nil
+}
+
 // ExtractETCDSnapshotFile extracts the applied configuration owned by fieldManager from
 // eTCDSnapshotFile. If no managedFields are found in eTCDSnapshotFile for fieldManager, a
 // ETCDSnapshotFileApplyConfiguration is returned with only the Name, Namespace (if applicable),
@@ -56,30 +80,16 @@ func ETCDSnapshotFile(name string) *ETCDSnapshotFileApplyConfiguration {
 // ExtractETCDSnapshotFile provides a way to perform a extract/modify-in-place/apply workflow.
 // Note that an extracted apply configuration will contain fewer fields than what the fieldManager previously
 // applied if another fieldManager has updated or force applied any of the previously applied fields.
-// Experimental!
 func ExtractETCDSnapshotFile(eTCDSnapshotFile *k3scattleiov1.ETCDSnapshotFile, fieldManager string) (*ETCDSnapshotFileApplyConfiguration, error) {
-	return extractETCDSnapshotFile(eTCDSnapshotFile, fieldManager, "")
+	return ExtractETCDSnapshotFileFrom(eTCDSnapshotFile, fieldManager, "")
 }
 
-// ExtractETCDSnapshotFileStatus is the same as ExtractETCDSnapshotFile except
-// that it extracts the status subresource applied configuration.
-// Experimental!
+// ExtractETCDSnapshotFileStatus extracts the applied configuration owned by fieldManager from
+// eTCDSnapshotFile for the status subresource.
 func ExtractETCDSnapshotFileStatus(eTCDSnapshotFile *k3scattleiov1.ETCDSnapshotFile, fieldManager string) (*ETCDSnapshotFileApplyConfiguration, error) {
-	return extractETCDSnapshotFile(eTCDSnapshotFile, fieldManager, "status")
+	return ExtractETCDSnapshotFileFrom(eTCDSnapshotFile, fieldManager, "status")
 }
 
-func extractETCDSnapshotFile(eTCDSnapshotFile *k3scattleiov1.ETCDSnapshotFile, fieldManager string, subresource string) (*ETCDSnapshotFileApplyConfiguration, error) {
-	b := &ETCDSnapshotFileApplyConfiguration{}
-	err := managedfields.ExtractInto(eTCDSnapshotFile, internal.Parser().Type("com.github.k3s-io.api.k3s.cattle.io.v1.ETCDSnapshotFile"), fieldManager, b, subresource)
-	if err != nil {
-		return nil, err
-	}
-	b.WithName(eTCDSnapshotFile.Name)
-
-	b.WithKind("ETCDSnapshotFile")
-	b.WithAPIVersion("k3s.cattle.io/v1")
-	return b, nil
-}
 func (b ETCDSnapshotFileApplyConfiguration) IsApplyConfiguration() {}
 
 // WithKind sets the Kind field in the declarative configuration to the given value
