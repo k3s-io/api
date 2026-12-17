@@ -20,15 +20,25 @@ package v1
 
 // ETCDSnapshotS3ApplyConfiguration represents a declarative configuration of the ETCDSnapshotS3 type for use
 // with apply.
+//
+// ETCDSnapshotS3 holds information about the S3 storage system holding the snapshot.
 type ETCDSnapshotS3ApplyConfiguration struct {
-	Endpoint      *string `json:"endpoint,omitempty"`
-	EndpointCA    *string `json:"endpointCA,omitempty"`
-	SkipSSLVerify *bool   `json:"skipSSLVerify,omitempty"`
-	Bucket        *string `json:"bucket,omitempty"`
-	BucketLookup  *string `json:"bucketLookup,omitempty"`
-	Region        *string `json:"region,omitempty"`
-	Prefix        *string `json:"prefix,omitempty"`
-	Insecure      *bool   `json:"insecure,omitempty"`
+	// Endpoint is the host or host:port of the S3 service
+	Endpoint *string `json:"endpoint,omitempty"`
+	// EndpointCA is the path on disk to the S3 service's trusted CA list. Leave empty to use the OS CA bundle.
+	EndpointCA *string `json:"endpointCA,omitempty"`
+	// SkipSSLVerify is true if TLS certificate verification is disabled
+	SkipSSLVerify *bool `json:"skipSSLVerify,omitempty"`
+	// Bucket is the bucket holding the snapshot
+	Bucket *string `json:"bucket,omitempty"`
+	// BucketLookup is the bucket lookup type, one of 'auto', 'dns', 'path'. Default if empty is 'auto'.
+	BucketLookup *string `json:"bucketLookup,omitempty"`
+	// Region is the region of the S3 service
+	Region *string `json:"region,omitempty"`
+	// Prefix is the prefix in which the snapshot file is stored.
+	Prefix *string `json:"prefix,omitempty"`
+	// Insecure is true if the S3 service uses HTTP instead of HTTPS
+	Insecure *bool `json:"insecure,omitempty"`
 }
 
 // ETCDSnapshotS3ApplyConfiguration constructs a declarative configuration of the ETCDSnapshotS3 type for use with

@@ -24,9 +24,14 @@ import (
 
 // ETCDSnapshotErrorApplyConfiguration represents a declarative configuration of the ETCDSnapshotError type for use
 // with apply.
+//
+// ETCDSnapshotError describes an error encountered during snapshot creation.
 type ETCDSnapshotErrorApplyConfiguration struct {
-	Time    *metav1.Time `json:"time,omitempty"`
-	Message *string      `json:"message,omitempty"`
+	// Time is the timestamp when the error was encountered.
+	Time *metav1.Time `json:"time,omitempty"`
+	// Message is a string detailing the encountered error during snapshot creation if specified.
+	// NOTE: message may be logged, and it should not contain sensitive information.
+	Message *string `json:"message,omitempty"`
 }
 
 // ETCDSnapshotErrorApplyConfiguration constructs a declarative configuration of the ETCDSnapshotError type for use with

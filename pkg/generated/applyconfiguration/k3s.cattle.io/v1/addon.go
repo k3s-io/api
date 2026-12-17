@@ -29,10 +29,15 @@ import (
 
 // AddonApplyConfiguration represents a declarative configuration of the Addon type for use
 // with apply.
+//
+// Addon is used to track application of a manifest file on disk. It mostly exists so that the wrangler DesiredSet
+// Apply controller has an object to track as the owner, and ensure that all created resources are tracked when the
+// manifest is modified or removed.
 type AddonApplyConfiguration struct {
-	metav1.TypeMetaApplyConfiguration    `json:",inline"`
+	metav1.TypeMetaApplyConfiguration    `json:""`
 	*metav1.ObjectMetaApplyConfiguration `json:"metadata,omitempty"`
-	Spec                                 *AddonSpecApplyConfiguration `json:"spec,omitempty"`
+	// Spec provides information about the on-disk manifest backing this resource.
+	Spec *AddonSpecApplyConfiguration `json:"spec,omitempty"`
 }
 
 // Addon constructs a declarative configuration of the Addon type for use with
@@ -46,23 +51,16 @@ func Addon(name, namespace string) *AddonApplyConfiguration {
 	return b
 }
 
-// ExtractAddon extracts the applied configuration owned by fieldManager from
-// addon. If no managedFields are found in addon for fieldManager, a
-// AddonApplyConfiguration is returned with only the Name, Namespace (if applicable),
-// APIVersion and Kind populated. It is possible that no managed fields were found for because other
-// field managers have taken ownership of all the fields previously owned by fieldManager, or because
-// the fieldManager never owned fields any fields.
+// ExtractAddonFrom extracts the applied configuration owned by fieldManager from
+// addon for the specified subresource. Pass an empty string for subresource to extract
+// the main resource. Common subresources include "status", "scale", etc.
 // addon must be a unmodified Addon API object that was retrieved from the Kubernetes API.
-// ExtractAddon provides a way to perform a extract/modify-in-place/apply workflow.
+// ExtractAddonFrom provides a way to perform a extract/modify-in-place/apply workflow.
 // Note that an extracted apply configuration will contain fewer fields than what the fieldManager previously
 // applied if another fieldManager has updated or force applied any of the previously applied fields.
-// Experimental!
-func ExtractAddon(addon *k3scattleiov1.Addon, fieldManager string) (*AddonApplyConfiguration, error) {
-	return extractAddon(addon, fieldManager, "")
-}
-func extractAddon(addon *k3scattleiov1.Addon, fieldManager string, subresource string) (*AddonApplyConfiguration, error) {
+func ExtractAddonFrom(addon *k3scattleiov1.Addon, fieldManager string, subresource string) (*AddonApplyConfiguration, error) {
 	b := &AddonApplyConfiguration{}
-	err := managedfields.ExtractInto(addon, internal.Parser().Type("com.github.k3s-io.api.k3s.cattle.io.v1.Addon"), fieldManager, b, subresource)
+	err := managedfields.ExtractInto(addon, internal.Parser().Type("io.cattle.k3s.v1.Addon"), fieldManager, b, subresource)
 	if err != nil {
 		return nil, err
 	}
@@ -73,6 +71,21 @@ func extractAddon(addon *k3scattleiov1.Addon, fieldManager string, subresource s
 	b.WithAPIVersion("k3s.cattle.io/v1")
 	return b, nil
 }
+
+// ExtractAddon extracts the applied configuration owned by fieldManager from
+// addon. If no managedFields are found in addon for fieldManager, a
+// AddonApplyConfiguration is returned with only the Name, Namespace (if applicable),
+// APIVersion and Kind populated. It is possible that no managed fields were found for because other
+// field managers have taken ownership of all the fields previously owned by fieldManager, or because
+// the fieldManager never owned fields any fields.
+// addon must be a unmodified Addon API object that was retrieved from the Kubernetes API.
+// ExtractAddon provides a way to perform a extract/modify-in-place/apply workflow.
+// Note that an extracted apply configuration will contain fewer fields than what the fieldManager previously
+// applied if another fieldManager has updated or force applied any of the previously applied fields.
+func ExtractAddon(addon *k3scattleiov1.Addon, fieldManager string) (*AddonApplyConfiguration, error) {
+	return ExtractAddonFrom(addon, fieldManager, "")
+}
+
 func (b AddonApplyConfiguration) IsApplyConfiguration() {}
 
 // WithKind sets the Kind field in the declarative configuration to the given value

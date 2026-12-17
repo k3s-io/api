@@ -25,11 +25,18 @@ import (
 
 // ETCDSnapshotStatusApplyConfiguration represents a declarative configuration of the ETCDSnapshotStatus type for use
 // with apply.
+//
+// ETCDSnapshotStatus is the status of the ETCDSnapshotFile object.
 type ETCDSnapshotStatusApplyConfiguration struct {
-	Size         *resource.Quantity                   `json:"size,omitempty"`
-	CreationTime *metav1.Time                         `json:"creationTime,omitempty"`
-	ReadyToUse   *bool                                `json:"readyToUse,omitempty"`
-	Error        *ETCDSnapshotErrorApplyConfiguration `json:"error,omitempty"`
+	// Size is the size of the snapshot file, in bytes. If not specified, the snapshot failed.
+	Size *resource.Quantity `json:"size,omitempty"`
+	// CreationTime is the timestamp when the snapshot was taken by etcd.
+	CreationTime *metav1.Time `json:"creationTime,omitempty"`
+	// ReadyToUse indicates that the snapshot is available to be restored.
+	ReadyToUse *bool `json:"readyToUse,omitempty"`
+	// Error is the last observed error during snapshot creation, if any.
+	// If the snapshot is retried, this field will be cleared on success.
+	Error *ETCDSnapshotErrorApplyConfiguration `json:"error,omitempty"`
 }
 
 // ETCDSnapshotStatusApplyConfiguration constructs a declarative configuration of the ETCDSnapshotStatus type for use with

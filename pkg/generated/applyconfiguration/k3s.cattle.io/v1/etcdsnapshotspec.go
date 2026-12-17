@@ -20,12 +20,27 @@ package v1
 
 // ETCDSnapshotSpecApplyConfiguration represents a declarative configuration of the ETCDSnapshotSpec type for use
 // with apply.
+//
+// ETCDSnapshotSpec desribes an etcd snapshot file
 type ETCDSnapshotSpecApplyConfiguration struct {
-	SnapshotName *string                           `json:"snapshotName,omitempty"`
-	NodeName     *string                           `json:"nodeName,omitempty"`
-	Location     *string                           `json:"location,omitempty"`
-	Metadata     map[string]string                 `json:"metadata,omitempty"`
-	S3           *ETCDSnapshotS3ApplyConfiguration `json:"s3,omitempty"`
+	// SnapshotName contains the base name of the snapshot file. CLI actions that act
+	// on snapshots stored locally or within a pre-configured S3 bucket and
+	// prefix usually take the snapshot name as their argument.
+	SnapshotName *string `json:"snapshotName,omitempty"`
+	// NodeName contains the name of the node that took the snapshot.
+	NodeName *string `json:"nodeName,omitempty"`
+	// Location is the absolute file:// or s3:// URI address of the snapshot.
+	Location *string `json:"location,omitempty"`
+	// Metadata contains point-in-time snapshot of the contents of the
+	// k3s-etcd-snapshot-extra-metadata ConfigMap's data field, at the time the
+	// snapshot was taken. This is intended to contain data about cluster state
+	// that may be important for an external system to have available when restoring
+	// the snapshot.
+	Metadata map[string]string `json:"metadata,omitempty"`
+	// S3 contains extra metadata about the S3 storage system holding the
+	// snapshot. This is guaranteed to be set for all snapshots uploaded to S3.
+	// If not specified, the snapshot was not uploaded to S3.
+	S3 *ETCDSnapshotS3ApplyConfiguration `json:"s3,omitempty"`
 }
 
 // ETCDSnapshotSpecApplyConfiguration constructs a declarative configuration of the ETCDSnapshotSpec type for use with
