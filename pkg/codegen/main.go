@@ -6,10 +6,6 @@ import (
 	"github.com/rancher/wrangler/v3/pkg/controller-gen/args"
 )
 
-var (
-	basePackage = "github.com/k3s-io/k3s/types"
-)
-
 func main() {
 	controllergen.Run(args.Options{
 		OutputPackage: "github.com/k3s-io/api/pkg/generated",
